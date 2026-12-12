@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience student. A study quiz generator that turns notes into flashcards and practice questions, and a sleep habits app built with machine learning.">
+<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience student. Paste your notes, get a practice test in seconds, and find out what you actually don't know before the exam does. Plus a sleep habits app built with machine learning.">
 <link rel="icon" href="data:,">
 <title>Kruthi Munnangi</title>
 <style>
@@ -245,17 +245,83 @@
   }
   .card.open .definition { display: block; }
 
-  .card button {
+  .value-line {
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .summary {
+    font-weight: 600;
+    background: #eef3fb;
+    border: 1px solid #cfddf2;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .card-actions {
     margin-top: auto;
-    align-self: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card button {
     min-height: 44px;
-    padding: 8px 16px;
+    padding: 8px 14px;
     font-size: 15px;
     background: #fff;
     border: 1px solid #2050a0;
     color: #2050a0;
   }
   .card button:hover { background: #eef3fb; }
+
+  .card button.mark {
+    border-color: #ccc;
+    color: #333;
+  }
+  .card button.mark[aria-pressed="true"] {
+    border-color: #2050a0;
+    background: #2050a0;
+    color: #fff;
+  }
+
+  .card.know { border-color: #bfe0c8; background: #f4faf5; }
+  .card.learning { border-color: #ecd9ae; background: #fffaf0; }
+
+  .card .status {
+    display: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .card.know .status { display: block; color: #1c4d2a; }
+  .card.learning .status { display: block; color: #6b5310; }
+
+  .progress {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .copy-feedback {
+    font-size: 14.5px;
+    color: #1c4d2a;
+    min-height: 22px;
+    margin-bottom: 4px;
+  }
+
+  .review {
+    display: none;
+    background: #fff;
+    border: 1px solid #e3e3df;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 18px 0 20px;
+  }
+  .review.show { display: block; }
+  .review ul { margin-bottom: 8px; }
+  .review .missed-term { font-weight: 700; }
 
   .feedback {
     display: none;
@@ -303,10 +369,20 @@
 
   <section aria-labelledby="study-heading">
     <h2 id="study-heading">AI Study Quiz Generator</h2>
-    <p>I made this because of tutoring. Students often have pages of notes they&rsquo;ve read through a few times, but reading isn&rsquo;t the same as remembering. What actually helps is active recall — trying to pull the answer out of your head before you check it. Making flashcards and practice questions by hand takes time, though, so I wanted a tool that turns notes into something you can quiz yourself with right away.</p>
-    <p>I built this page with AI assistance, and then tested it against my own notes and fixed the parts that produced unfair questions. This version runs entirely in your browser: there&rsquo;s no account, your notes never leave this page, and it doesn&rsquo;t call an AI model. Instead, it looks for definition-style sentences in your notes — like &ldquo;The synapse is the small gap where one neuron communicates with the next cell&rdquo; — pulls out the key terms, and builds flashcards and fill-in-the-blank questions from them, using other terms from your notes as the wrong answers.</p>
-    <p>The hardest part wasn&rsquo;t generating questions, it was generating <em>fair</em> ones. A wrong answer has to be plausible enough to make you think, but clearly wrong if you know the material. That&rsquo;s why the distractors come from your own notes instead of being random words, and why every question shows the original sentence after you answer, so you can check it against the source.</p>
-    <p>It has limits. It works best with clear, definition-style notes, ideally one idea per sentence. Messy or very short notes will give you weaker questions, and anything it generates is a starting point — always check it against your actual course material before an exam.</p>
+    <p class="value-line"><strong>Paste your notes, get a practice test in seconds, and find out what you actually don&rsquo;t know before the exam does.</strong></p>
+    <p>I made this because of tutoring. I kept watching the same thing happen: a student would re-read their notes a few times, everything would look familiar, and they&rsquo;d feel prepared — then they&rsquo;d blank on the exam. That&rsquo;s because recognition isn&rsquo;t recall. Seeing a term on the page and thinking &ldquo;I know that&rdquo; is very different from pulling the answer out of your head when nothing is in front of you. What actually helps is active recall: testing yourself before you check. But making good practice questions by hand can take longer than studying itself, so most students skip it and go back to re-reading. This tool does that part for you, instantly.</p>
+
+    <h3>What it does for you</h3>
+    <ul>
+      <li><strong>Finds your weak spots.</strong> The questions you miss are collected into a review list with their definitions, and you can re-quiz yourself on just those — so your remaining study time goes to what you don&rsquo;t know yet, not what you already do.</li>
+      <li><strong>Checks every answer against your own notes.</strong> After you answer, each question shows the original sentence it came from, so you can verify it instead of taking the tool&rsquo;s word for it.</li>
+      <li><strong>Works on any subject.</strong> Neuroscience, history, biology, economics — if your notes define terms, it can turn them into flashcards and questions.</li>
+      <li><strong>Private, with no account.</strong> Your notes never leave this page. Paste them in, study, and close the tab.</li>
+      <li><strong>Flashcards you can keep.</strong> Mark each card &ldquo;Know&rdquo; or &ldquo;Still learning&rdquo; as you go, then copy the whole set into Anki or your notes app for later.</li>
+    </ul>
+
+    <p>The hardest part wasn&rsquo;t generating questions, it was generating <em>fair</em> ones. A wrong answer has to be plausible enough to make you think, but clearly wrong if you know the material. That&rsquo;s why the wrong answers come from your own notes instead of being random words — if you only recognize the right term vaguely, the other options will catch that, the same way an exam would.</p>
+    <p>To be honest about how it works: I built this page with AI assistance, then tested it against my own notes and fixed the parts that produced unfair questions. This version runs entirely in your browser and doesn&rsquo;t call an AI model. It looks for definition-style sentences in your notes — like &ldquo;The synapse is the small gap where one neuron communicates with the next cell&rdquo; — pulls out the key terms, and builds the flashcards and fill-in-the-blank questions from them. It works best with clear notes, ideally one idea per sentence. Messy or very short notes will give you weaker questions, and anything it generates is a starting point — always check it against your actual course material before an exam.</p>
 
     <div class="quiz">
       <h3>Try it</h3>
@@ -331,16 +407,21 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
 
       <p class="message warn" id="sg-message" role="alert"></p>
 
-      <div class="output" id="sg-output" aria-live="polite">
-        <p id="sg-summary"></p>
+      <div class="output" id="sg-output">
+        <p class="summary" id="sg-summary" aria-live="polite"></p>
 
         <h3>Flashcards</h3>
-        <p class="note">Say the definition out loud first, then check yourself.</p>
+        <p class="note">Say the definition out loud first, then check yourself. Mark each card as you go — the ones you&rsquo;re still learning move to the front, and the ones you know move to the back.</p>
+        <p class="progress" id="sg-progress" aria-live="polite"></p>
+        <div class="quiz-actions">
+          <button class="secondary" type="button" id="sg-copy">Copy flashcards</button>
+        </div>
+        <p class="copy-feedback" id="sg-copy-feedback" aria-live="polite"></p>
         <div class="cards" id="sg-cards"></div>
 
         <div id="sg-quiz-wrap">
           <h3>Practice quiz</h3>
-          <p class="note">Each question blanks out a key term from your notes.</p>
+          <p class="note" id="sg-quiz-note">Each question blanks out a key term from your notes.</p>
           <form id="sg-form" novalidate>
             <div id="sg-questions"></div>
             <p class="error" id="sg-error" role="alert"></p>
@@ -349,6 +430,7 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
             </div>
           </form>
           <p class="score" id="sg-score" style="display:none"></p>
+          <div class="review" id="sg-review" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -419,7 +501,13 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
   var questionsEl = document.getElementById("sg-questions");
   var errorEl = document.getElementById("sg-error");
   var scoreEl = document.getElementById("sg-score");
+  var progressEl = document.getElementById("sg-progress");
+  var copyFeedbackEl = document.getElementById("sg-copy-feedback");
+  var quizNoteEl = document.getElementById("sg-quiz-note");
+  var reviewEl = document.getElementById("sg-review");
   var currentQuiz = [];
+  var currentPairs = [];
+  var cardState = {}; /* term (lowercase) -> "know" | "learning" */
 
   function shuffle(arr) {
     var a = arr.slice();
@@ -567,21 +655,67 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
     messageEl.classList.remove("show");
   }
 
+  function definitionText(pair) {
+    var text = capitalize(pair.definition);
+    if (!/[.!?]$/.test(text)) text += ".";
+    return text;
+  }
+
+  function updateProgress() {
+    var know = 0;
+    var learning = 0;
+    currentPairs.forEach(function (pair) {
+      var state = cardState[pair.term.toLowerCase()];
+      if (state === "know") know++;
+      else if (state === "learning") learning++;
+    });
+    var marked = know + learning;
+    progressEl.textContent =
+      marked + " of " + currentPairs.length + " cards marked · " +
+      know + " know · " + learning + " still learning" +
+      (marked === currentPairs.length && currentPairs.length > 0
+        ? (learning === 0 ? " — you know this whole set." : " — the still-learning cards are at the front.")
+        : "");
+  }
+
+  function sortCards() {
+    /* Still learning first, unmarked next, know last; original order within each group. */
+    var priority = { learning: 0, know: 2 };
+    var cards = Array.prototype.slice.call(cardsEl.children);
+    cards.sort(function (a, b) {
+      var pa = priority[cardState[a.getAttribute("data-term")]] ;
+      var pb = priority[cardState[b.getAttribute("data-term")]];
+      if (pa === undefined) pa = 1;
+      if (pb === undefined) pb = 1;
+      if (pa !== pb) return pa - pb;
+      return Number(a.getAttribute("data-index")) - Number(b.getAttribute("data-index"));
+    });
+    cards.forEach(function (card) { cardsEl.appendChild(card); });
+  }
+
   function renderCards(pairs) {
     cardsEl.innerHTML = "";
-    pairs.forEach(function (pair) {
+    cardState = {};
+    pairs.forEach(function (pair, index) {
+      var key = pair.term.toLowerCase();
       var card = document.createElement("div");
       card.className = "card";
+      card.setAttribute("data-term", key);
+      card.setAttribute("data-index", index);
 
       var term = document.createElement("div");
       term.className = "term";
       term.textContent = capitalize(pair.term);
 
+      var status = document.createElement("p");
+      status.className = "status";
+
       var definition = document.createElement("p");
       definition.className = "definition";
-      var defText = capitalize(pair.definition);
-      if (!/[.!?]$/.test(defText)) defText += ".";
-      definition.textContent = defText;
+      definition.textContent = definitionText(pair);
+
+      var actions = document.createElement("div");
+      actions.className = "card-actions";
 
       var btn = document.createElement("button");
       btn.type = "button";
@@ -594,12 +728,45 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", (open ? "Hide" : "Show") + " definition for " + capitalize(pair.term));
       });
+      actions.appendChild(btn);
+
+      var markButtons = {};
+      [["know", "Know"], ["learning", "Still learning"]].forEach(function (entry) {
+        var state = entry[0];
+        var markBtn = document.createElement("button");
+        markBtn.type = "button";
+        markBtn.className = "mark";
+        markBtn.textContent = entry[1];
+        markBtn.setAttribute("aria-pressed", "false");
+        markBtn.setAttribute("aria-label", "Mark " + capitalize(pair.term) + " as " + entry[1].toLowerCase());
+        markBtn.addEventListener("click", function () {
+          if (cardState[key] === state) {
+            delete cardState[key];
+          } else {
+            cardState[key] = state;
+          }
+          card.classList.toggle("know", cardState[key] === "know");
+          card.classList.toggle("learning", cardState[key] === "learning");
+          status.textContent = cardState[key] === "know"
+            ? "You know this one."
+            : cardState[key] === "learning" ? "Still learning — this stays at the front." : "";
+          Object.keys(markButtons).forEach(function (s) {
+            markButtons[s].setAttribute("aria-pressed", cardState[key] === s ? "true" : "false");
+          });
+          updateProgress();
+          sortCards();
+        });
+        markButtons[state] = markBtn;
+        actions.appendChild(markBtn);
+      });
 
       card.appendChild(term);
+      card.appendChild(status);
       card.appendChild(definition);
-      card.appendChild(btn);
+      card.appendChild(actions);
       cardsEl.appendChild(card);
     });
+    updateProgress();
   }
 
   function renderQuiz(pairs) {
@@ -607,8 +774,13 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
     errorEl.classList.remove("show");
     scoreEl.style.display = "none";
     scoreEl.textContent = "";
+    reviewEl.className = "review";
+    reviewEl.innerHTML = "";
 
-    var allTerms = pairs.map(function (p) { return p.term; });
+    /* Wrong answers come from the full set, so a re-quiz of just the
+       missed terms still has plausible options. */
+    var pool = currentPairs.length ? currentPairs : pairs;
+    var allTerms = pool.map(function (p) { return p.term; });
     currentQuiz = pairs.map(function (pair) {
       var distractors = shuffle(allTerms.filter(function (t) {
         return t.toLowerCase() !== pair.term.toLowerCase();
@@ -669,16 +841,19 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
       return;
     }
 
+    currentPairs = built.pairs;
+    copyFeedbackEl.textContent = "";
     renderCards(built.pairs);
     outputEl.classList.add("show");
 
     if (built.pairs.length < 4) {
       quizWrapEl.style.display = "none";
-      summaryEl.textContent = "I found " + built.pairs.length + (built.pairs.length === 1 ? " term" : " terms") + " and made flashcards below. Add a few more definition-style sentences (four terms minimum) and I can build the multiple-choice quiz too.";
+      summaryEl.textContent = "Generated from your notes: " + built.pairs.length + (built.pairs.length === 1 ? " term" : " terms") + " and " + built.pairs.length + (built.pairs.length === 1 ? " flashcard" : " flashcards") + ". Add a few more definition-style sentences (four terms minimum) and I can build the multiple-choice quiz too.";
     } else {
       quizWrapEl.style.display = "";
+      quizNoteEl.textContent = "Each question blanks out a key term from your notes.";
       renderQuiz(built.pairs);
-      summaryEl.textContent = "Made " + built.pairs.length + " flashcards and " + built.pairs.length + " practice questions from your notes. Click “Make my quiz” again any time to reshuffle the answers.";
+      summaryEl.textContent = "Generated from your notes: " + built.pairs.length + " terms, " + built.pairs.length + " flashcards, and " + built.pairs.length + " practice questions. Click “Make my quiz” again any time to reshuffle the answers.";
     }
 
     outputEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -689,6 +864,87 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
     hideMessage();
     notesEl.focus();
   });
+
+  document.getElementById("sg-copy").addEventListener("click", function () {
+    if (!currentPairs.length) return;
+    var text = currentPairs.map(function (pair) {
+      return capitalize(pair.term) + " — " + definitionText(pair);
+    }).join("\n");
+
+    function done() {
+      copyFeedbackEl.textContent = "Copied " + currentPairs.length + (currentPairs.length === 1 ? " flashcard" : " flashcards") + " — paste them into Anki or your notes app.";
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) done();
+      else copyFeedbackEl.textContent = "Copying didn't work in this browser — you can still read the flashcards above.";
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  function renderReview(missed) {
+    reviewEl.innerHTML = "";
+    var heading = document.createElement("h3");
+    heading.textContent = "Review what you missed";
+    reviewEl.appendChild(heading);
+
+    if (missed.length === 0) {
+      var p = document.createElement("p");
+      p.textContent = "Nothing to review — you got every question right. Paste in your next topic and see if that holds up.";
+      reviewEl.appendChild(p);
+      reviewEl.className = "review show";
+      return;
+    }
+
+    var intro = document.createElement("p");
+    intro.textContent = missed.length === 1
+      ? "One term to work on. Read it over, then test yourself on just that one:"
+      : missed.length + " terms to work on. Read them over, then test yourself on just those:";
+    reviewEl.appendChild(intro);
+
+    var list = document.createElement("ul");
+    missed.forEach(function (pair) {
+      var li = document.createElement("li");
+      var term = document.createElement("span");
+      term.className = "missed-term";
+      term.textContent = capitalize(pair.term) + " — ";
+      li.appendChild(term);
+      li.appendChild(document.createTextNode(definitionText(pair)));
+      list.appendChild(li);
+    });
+    reviewEl.appendChild(list);
+
+    var actions = document.createElement("div");
+    actions.className = "quiz-actions";
+    var requizBtn = document.createElement("button");
+    requizBtn.type = "button";
+    requizBtn.className = "primary";
+    requizBtn.textContent = missed.length === 1
+      ? "Re-quiz the one I missed"
+      : "Re-quiz only the " + missed.length + " I missed";
+    requizBtn.addEventListener("click", function () {
+      quizNoteEl.textContent = "Re-quiz: only the terms you missed last time. The wrong answers still come from your full set of notes.";
+      renderQuiz(missed);
+      quizWrapEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    actions.appendChild(requizBtn);
+    reviewEl.appendChild(actions);
+    reviewEl.className = "review show";
+  }
 
   formEl.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -710,10 +966,12 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
     }
     errorEl.classList.remove("show");
 
+    var missed = [];
     currentQuiz.forEach(function (q, qi) {
       var checked = formEl.querySelector('input[name="sg-q' + qi + '"]:checked');
       var feedback = document.getElementById("sg-feedback-" + qi);
       var isRight = checked && checked.value.toLowerCase() === q.pair.term.toLowerCase();
+      if (!isRight) missed.push(q.pair);
       feedback.className = "feedback show " + (isRight ? "right" : "wrong");
       feedback.innerHTML = "";
       var verdict = document.createElement("strong");
@@ -730,9 +988,9 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
     var total = currentQuiz.length;
     var note;
     if (correct === total) note = "Perfect score — you know this set cold. Try pasting in your next topic.";
-    else if (correct >= total * 0.7) note = "Strong work. Flip through the flashcards for the ones you missed, then try again.";
-    else if (correct >= total * 0.4) note = "Good start. Review the flashcards above, especially the terms you missed, and retake it.";
-    else note = "That's what practice is for. Go through the flashcards slowly, say each definition out loud, then try the quiz again.";
+    else if (correct >= total * 0.7) note = "Strong work. Your missed terms are collected below — review those, then re-quiz just them.";
+    else if (correct >= total * 0.4) note = "Good start, and now you know exactly where the gaps are. They're listed below.";
+    else note = "That's what practice is for — better to find these gaps now than on the exam. Start with the review list below.";
 
     scoreEl.innerHTML = "";
     scoreEl.appendChild(document.createTextNode("You scored "));
@@ -741,6 +999,7 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
     scoreEl.appendChild(strong);
     scoreEl.appendChild(document.createTextNode(". " + note));
     scoreEl.style.display = "block";
+    renderReview(missed);
     scoreEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
