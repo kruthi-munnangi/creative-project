@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience student. A sleep habits app built with machine learning, and how I use an AI agent in my internship search.">
+<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience student. A study quiz generator that turns notes into flashcards and practice questions, and a sleep habits app built with machine learning.">
 <link rel="icon" href="data:,">
 <title>Kruthi Munnangi</title>
 <style>
@@ -65,15 +65,7 @@
   ul, ol { margin: 0 0 16px; padding-left: 24px; }
   li { margin-bottom: 8px; }
 
-  blockquote {
-    margin: 24px 0 16px;
-    padding: 4px 0 4px 20px;
-    font-size: 19px;
-    font-style: italic;
-    color: #333;
-  }
-
-  /* Quiz */
+  /* Tools (study generator + sleep quiz) */
   .quiz {
     margin-top: 28px;
     background: #f8f8f6;
@@ -86,6 +78,27 @@
     font-size: 14.5px;
     color: #666;
   }
+
+  label.field-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: #222;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 14px;
+    resize: vertical;
+    min-height: 220px;
+  }
+  textarea:focus { border-color: #2050a0; }
 
   fieldset {
     border: 0;
@@ -123,7 +136,7 @@
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
-    margin-bottom: 20px;
+    margin: 16px 0 20px;
   }
 
   button {
@@ -149,6 +162,16 @@
     color: #333;
   }
   .secondary:hover { border-color: #999; }
+
+  .message {
+    display: none;
+    font-size: 15.5px;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+  }
+  .message.show { display: block; }
+  .message.warn { background: #fdf3e3; border: 1px solid #ecd9ae; color: #6b5310; }
 
   .error {
     display: none;
@@ -188,6 +211,64 @@
   .breakdown li:last-child { border-bottom: 0; }
   .breakdown .value { color: #555; white-space: nowrap; }
 
+  /* Flashcards */
+  .output { display: none; margin-bottom: 20px; }
+  .output.show { display: block; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0 28px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card .term {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card .definition {
+    display: none;
+    color: #333;
+    font-size: 15.5px;
+    margin-bottom: 14px;
+  }
+  .card.open .definition { display: block; }
+
+  .card button {
+    margin-top: auto;
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 15px;
+    background: #fff;
+    border: 1px solid #2050a0;
+    color: #2050a0;
+  }
+  .card button:hover { background: #eef3fb; }
+
+  .feedback {
+    display: none;
+    font-size: 15.5px;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 4px;
+  }
+  .feedback.show { display: block; }
+  .feedback.right { background: #e9f5ec; border: 1px solid #bfe0c8; color: #1c4d2a; }
+  .feedback.wrong { background: #fdecea; border: 1px solid #f3c6c2; color: #7a1f1a; }
+  .feedback .source { display: block; margin-top: 6px; font-style: italic; }
+
   footer {
     margin-top: 56px;
     padding-top: 28px;
@@ -205,6 +286,7 @@
     .page { padding: 40px 20px 56px; }
     h1 { font-size: 32px; }
     .quiz { padding: 22px 18px 6px; }
+    .cards { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -213,11 +295,64 @@
 
   <header>
     <h1>Hi, I&rsquo;m Kruthi.</h1>
-    <p class="intro">I&rsquo;m a neuroscience junior at Georgia Tech, graduating in May 2028. I like working with data, mostly in Python, R, and SQL. This page is about two things I&rsquo;ve built and how I use AI in my own work.</p>
+    <p class="intro">I&rsquo;m a neuroscience junior at Georgia Tech, graduating in May 2028. I like working with data, mostly in Python, R, and SQL. This page is about two projects I&rsquo;ve built: a study quiz generator and a sleep habits app.</p>
     <p class="links">
       <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a>
     </p>
   </header>
+
+  <section aria-labelledby="study-heading">
+    <h2 id="study-heading">AI Study Quiz Generator</h2>
+    <p>I made this because of tutoring. Students often have pages of notes they&rsquo;ve read through a few times, but reading isn&rsquo;t the same as remembering. What actually helps is active recall — trying to pull the answer out of your head before you check it. Making flashcards and practice questions by hand takes time, though, so I wanted a tool that turns notes into something you can quiz yourself with right away.</p>
+    <p>I built this page with AI assistance, and then tested it against my own notes and fixed the parts that produced unfair questions. This version runs entirely in your browser: there&rsquo;s no account, your notes never leave this page, and it doesn&rsquo;t call an AI model. Instead, it looks for definition-style sentences in your notes — like &ldquo;The synapse is the small gap where one neuron communicates with the next cell&rdquo; — pulls out the key terms, and builds flashcards and fill-in-the-blank questions from them, using other terms from your notes as the wrong answers.</p>
+    <p>The hardest part wasn&rsquo;t generating questions, it was generating <em>fair</em> ones. A wrong answer has to be plausible enough to make you think, but clearly wrong if you know the material. That&rsquo;s why the distractors come from your own notes instead of being random words, and why every question shows the original sentence after you answer, so you can check it against the source.</p>
+    <p>It has limits. It works best with clear, definition-style notes, ideally one idea per sentence. Messy or very short notes will give you weaker questions, and anything it generates is a starting point — always check it against your actual course material before an exam.</p>
+
+    <div class="quiz">
+      <h3>Try it</h3>
+      <p class="note">I&rsquo;ve preloaded some sample neuroscience notes so you can see it work right away. Replace them with your own notes whenever you&rsquo;re ready — nothing you paste is sent anywhere.</p>
+
+      <label class="field-label" for="sg-notes">Your study notes</label>
+      <textarea id="sg-notes" rows="10" spellcheck="false">The neuron is a cell specialized for sending and receiving signals.
+The dendrite is the part of a neuron that receives incoming signals from other neurons.
+The axon is the long fiber that carries electrical signals away from the cell body.
+Myelin is a fatty layer that insulates many axons and speeds up signal travel.
+The synapse is the small gap where one neuron communicates with the next cell.
+A neurotransmitter is a chemical messenger released into the synapse.
+An action potential is a brief electrical signal that travels along an axon.
+The resting potential is the electrical charge difference across a neuron's membrane when it is not firing.
+Depolarization is a change that makes the inside of a neuron less negative and can trigger an action potential.
+Reuptake is the process that removes neurotransmitter from the synapse by taking it back into the releasing neuron.</textarea>
+
+      <div class="quiz-actions">
+        <button class="primary" type="button" id="sg-make">Make my quiz</button>
+        <button class="secondary" type="button" id="sg-sample">Restore sample notes</button>
+      </div>
+
+      <p class="message warn" id="sg-message" role="alert"></p>
+
+      <div class="output" id="sg-output" aria-live="polite">
+        <p id="sg-summary"></p>
+
+        <h3>Flashcards</h3>
+        <p class="note">Say the definition out loud first, then check yourself.</p>
+        <div class="cards" id="sg-cards"></div>
+
+        <div id="sg-quiz-wrap">
+          <h3>Practice quiz</h3>
+          <p class="note">Each question blanks out a key term from your notes.</p>
+          <form id="sg-form" novalidate>
+            <div id="sg-questions"></div>
+            <p class="error" id="sg-error" role="alert"></p>
+            <div class="quiz-actions">
+              <button class="primary" type="submit">Check my answers</button>
+            </div>
+          </form>
+          <p class="score" id="sg-score" style="display:none"></p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section aria-labelledby="sleep-heading">
     <h2 id="sleep-heading">Sleep Habits Analytics App</h2>
@@ -250,19 +385,6 @@
     </div>
   </section>
 
-  <section aria-labelledby="ai-heading">
-    <h2 id="ai-heading">How I use an AI agent</h2>
-    <p>I also use an AI agent as a working partner in my internship search. I don&rsquo;t just ask it questions — I give it rules and let it do the repetitive parts, then I check its work.</p>
-    <ol>
-      <li><strong>I set the rules first.</strong> I tell it what I&rsquo;m looking for and which companies are ruled out, so it doesn&rsquo;t waste time on those.</li>
-      <li><strong>It searches and drafts.</strong> It finds postings and writes first drafts of application materials.</li>
-      <li><strong>I check everything.</strong> Before anything is submitted, I verify the posting is still open and that I&rsquo;m actually eligible for it.</li>
-      <li><strong>I make it specific.</strong> Generic drafts get rewritten with details from my own experience.</li>
-    </ol>
-    <blockquote>&ldquo;AI output is a first draft — checked against source documents.&rdquo;</blockquote>
-    <p>That&rsquo;s the main thing I&rsquo;ve learned from working this way. The agent makes me faster, but I&rsquo;m still responsible for whether the result is true. It&rsquo;s the same idea as the sleep app, really — a model&rsquo;s output is only useful if you check what went into it.</p>
-  </section>
-
   <section aria-labelledby="other-heading">
     <h2 id="other-heading">Other things I&rsquo;ve done</h2>
     <ul>
@@ -281,6 +403,349 @@
 
 <script>
 (function () {
+  /* ---------- Study quiz generator ---------- */
+
+  var STOP = {};
+  ("the a an and or but if then else when while of at by for with about into through after over between out against during without before under around among is are was were be been being have has had do does did will would shall should can could may might must this that these those it its as from in on to not no so than too very just also each other more most such only own same s t don now i you he she we they them his her their our your my me him us what which who whom how all any both few many much one two first").split(" ").forEach(function (w) { STOP[w] = true; });
+
+  var notesEl = document.getElementById("sg-notes");
+  var sampleNotes = notesEl.value;
+  var messageEl = document.getElementById("sg-message");
+  var outputEl = document.getElementById("sg-output");
+  var summaryEl = document.getElementById("sg-summary");
+  var cardsEl = document.getElementById("sg-cards");
+  var quizWrapEl = document.getElementById("sg-quiz-wrap");
+  var formEl = document.getElementById("sg-form");
+  var questionsEl = document.getElementById("sg-questions");
+  var errorEl = document.getElementById("sg-error");
+  var scoreEl = document.getElementById("sg-score");
+  var currentQuiz = [];
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function escapeRegExp(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function capitalize(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  }
+
+  function cleanLine(line) {
+    return line
+      .replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, "")
+      .replace(/\*\*/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function splitSentences(text) {
+    var sentences = [];
+    text.split(/\n+/).forEach(function (line) {
+      var cleaned = cleanLine(line);
+      if (!cleaned || cleaned.charAt(0) === "#") return;
+      var parts = cleaned.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [];
+      parts.forEach(function (part) {
+        var s = part.trim();
+        if (s.split(/\s+/).length >= 4) sentences.push(s);
+      });
+    });
+    return sentences;
+  }
+
+  function cleanTerm(raw) {
+    var term = raw
+      .replace(/^(?:the|a|an)\s+/i, "")
+      .replace(/^["'“”‘’(\[]+|["'“”‘’)\].,;:]+$/g, "")
+      .trim();
+    return term;
+  }
+
+  function validTerm(term) {
+    if (!term) return false;
+    var words = term.split(/\s+/);
+    if (words.length < 1 || words.length > 6) return false;
+    if (term.length < 2 || term.length > 60) return false;
+    var lower = term.toLowerCase();
+    if (["it", "this", "that", "they", "he", "she", "we", "there", "here"].indexOf(lower) !== -1) return false;
+    if (/[.!?;]/.test(term)) return false;
+    return true;
+  }
+
+  function extractPair(sentence) {
+    var body = sentence.replace(/[.!?]+["')\]]*$/, "").trim();
+    var m;
+
+    // "Term: definition" or "Term — definition"
+    m = body.match(/^(.{2,60}?)\s*(?::|—|–)\s+(.{10,})$/);
+    if (m && validTerm(cleanTerm(m[1])) && m[2].split(/\s+/).length >= 3) {
+      return { term: cleanTerm(m[1]), definition: m[2].trim(), source: sentence };
+    }
+
+    // "The term is/are/refers to/means definition"
+    m = body.match(/^(.{2,60}?)\s+(?:is|are|refers to|means|was|were)\s+(.{8,})$/i);
+    if (m && validTerm(cleanTerm(m[1])) && m[2].split(/\s+/).length >= 3) {
+      return { term: cleanTerm(m[1]), definition: m[2].trim(), source: sentence };
+    }
+
+    return null;
+  }
+
+  function fallbackTerm(sentence, usedTerms, frequencies) {
+    var words = sentence.match(/[A-Za-z][A-Za-z'-]{4,}/g) || [];
+    var best = null;
+    var bestScore = -1;
+    words.forEach(function (word) {
+      var lower = word.toLowerCase();
+      if (STOP[lower] || usedTerms[lower]) return;
+      var score = (frequencies[lower] || 0) * 2 + word.length;
+      if (/^[A-Z]/.test(word)) score += 3;
+      if (score > bestScore) { bestScore = score; best = word; }
+    });
+    return best;
+  }
+
+  function buildPairs(text) {
+    var sentences = splitSentences(text);
+    var pairs = [];
+    var used = {};
+
+    sentences.forEach(function (sentence) {
+      var pair = extractPair(sentence);
+      if (!pair) return;
+      var key = pair.term.toLowerCase();
+      if (used[key]) return;
+      used[key] = true;
+      pairs.push(pair);
+    });
+
+    // If the notes aren't definition-style, fall back to key words so the
+    // tool still produces something useful from plain prose.
+    if (pairs.length < 4 && sentences.length >= 4) {
+      var frequencies = {};
+      sentences.forEach(function (sentence) {
+        (sentence.toLowerCase().match(/[a-z][a-z'-]{4,}/g) || []).forEach(function (w) {
+          if (!STOP[w]) frequencies[w] = (frequencies[w] || 0) + 1;
+        });
+      });
+      var usedSources = {};
+      pairs.forEach(function (p) { usedSources[p.source] = true; });
+      sentences.forEach(function (sentence) {
+        if (pairs.length >= 10 || usedSources[sentence]) return;
+        var term = fallbackTerm(sentence, used, frequencies);
+        if (!term) return;
+        used[term.toLowerCase()] = true;
+        pairs.push({ term: term, definition: sentence, source: sentence });
+      });
+    }
+
+    return { sentences: sentences, pairs: pairs.slice(0, 10) };
+  }
+
+  function clozeQuestion(pair) {
+    var pattern = new RegExp("\\b" + escapeRegExp(pair.term).replace(/\s+/g, "\\s+") + "\\b", "i");
+    if (pattern.test(pair.source)) {
+      return pair.source.replace(pattern, "_____");
+    }
+    return "Which term is defined as: " + pair.definition + "?";
+  }
+
+  function showMessage(text) {
+    messageEl.textContent = text;
+    messageEl.classList.add("show");
+  }
+
+  function hideMessage() {
+    messageEl.textContent = "";
+    messageEl.classList.remove("show");
+  }
+
+  function renderCards(pairs) {
+    cardsEl.innerHTML = "";
+    pairs.forEach(function (pair) {
+      var card = document.createElement("div");
+      card.className = "card";
+
+      var term = document.createElement("div");
+      term.className = "term";
+      term.textContent = capitalize(pair.term);
+
+      var definition = document.createElement("p");
+      definition.className = "definition";
+      var defText = capitalize(pair.definition);
+      if (!/[.!?]$/.test(defText)) defText += ".";
+      definition.textContent = defText;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Show definition";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-label", "Show definition for " + capitalize(pair.term));
+      btn.addEventListener("click", function () {
+        var open = card.classList.toggle("open");
+        btn.textContent = open ? "Hide definition" : "Show definition";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", (open ? "Hide" : "Show") + " definition for " + capitalize(pair.term));
+      });
+
+      card.appendChild(term);
+      card.appendChild(definition);
+      card.appendChild(btn);
+      cardsEl.appendChild(card);
+    });
+  }
+
+  function renderQuiz(pairs) {
+    questionsEl.innerHTML = "";
+    errorEl.classList.remove("show");
+    scoreEl.style.display = "none";
+    scoreEl.textContent = "";
+
+    var allTerms = pairs.map(function (p) { return p.term; });
+    currentQuiz = pairs.map(function (pair) {
+      var distractors = shuffle(allTerms.filter(function (t) {
+        return t.toLowerCase() !== pair.term.toLowerCase();
+      })).slice(0, 3);
+      return {
+        pair: pair,
+        question: clozeQuestion(pair),
+        options: shuffle([pair.term].concat(distractors))
+      };
+    });
+
+    currentQuiz.forEach(function (q, qi) {
+      var fieldset = document.createElement("fieldset");
+      var legend = document.createElement("legend");
+      legend.textContent = (qi + 1) + ". " + q.question;
+      fieldset.appendChild(legend);
+
+      q.options.forEach(function (opt) {
+        var label = document.createElement("label");
+        label.className = "option";
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "sg-q" + qi;
+        input.value = opt;
+        var span = document.createElement("span");
+        span.textContent = capitalize(opt);
+        label.appendChild(input);
+        label.appendChild(span);
+        fieldset.appendChild(label);
+      });
+
+      var feedback = document.createElement("p");
+      feedback.className = "feedback";
+      feedback.id = "sg-feedback-" + qi;
+      fieldset.appendChild(feedback);
+
+      questionsEl.appendChild(fieldset);
+    });
+  }
+
+  document.getElementById("sg-make").addEventListener("click", function () {
+    hideMessage();
+    var text = notesEl.value.trim();
+    var wordCount = text ? text.split(/\s+/).length : 0;
+
+    if (!text || wordCount < 25) {
+      outputEl.classList.remove("show");
+      showMessage("Those notes are a bit short to build a quiz from. Paste at least a few sentences — definition-style lines like “The synapse is the small gap where one neuron communicates with the next cell” work best — or restore the sample notes to see it in action.");
+      notesEl.focus();
+      return;
+    }
+
+    var built = buildPairs(text);
+
+    if (built.pairs.length === 0) {
+      outputEl.classList.remove("show");
+      showMessage("I couldn't find clear terms to quiz you on in those notes. Try adding a few definition-style sentences, one idea per line — for example, “Myelin is a fatty layer that insulates many axons.”");
+      return;
+    }
+
+    renderCards(built.pairs);
+    outputEl.classList.add("show");
+
+    if (built.pairs.length < 4) {
+      quizWrapEl.style.display = "none";
+      summaryEl.textContent = "I found " + built.pairs.length + (built.pairs.length === 1 ? " term" : " terms") + " and made flashcards below. Add a few more definition-style sentences (four terms minimum) and I can build the multiple-choice quiz too.";
+    } else {
+      quizWrapEl.style.display = "";
+      renderQuiz(built.pairs);
+      summaryEl.textContent = "Made " + built.pairs.length + " flashcards and " + built.pairs.length + " practice questions from your notes. Click “Make my quiz” again any time to reshuffle the answers.";
+    }
+
+    outputEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  document.getElementById("sg-sample").addEventListener("click", function () {
+    notesEl.value = sampleNotes;
+    hideMessage();
+    notesEl.focus();
+  });
+
+  formEl.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var unanswered = 0;
+    var correct = 0;
+
+    currentQuiz.forEach(function (q, qi) {
+      var checked = formEl.querySelector('input[name="sg-q' + qi + '"]:checked');
+      if (!checked) { unanswered++; return; }
+      if (checked.value.toLowerCase() === q.pair.term.toLowerCase()) correct++;
+    });
+
+    if (unanswered > 0) {
+      errorEl.textContent = unanswered === 1
+        ? "One question is still unanswered — give it your best guess first."
+        : unanswered + " questions are still unanswered — give them your best guess first.";
+      errorEl.classList.add("show");
+      return;
+    }
+    errorEl.classList.remove("show");
+
+    currentQuiz.forEach(function (q, qi) {
+      var checked = formEl.querySelector('input[name="sg-q' + qi + '"]:checked');
+      var feedback = document.getElementById("sg-feedback-" + qi);
+      var isRight = checked && checked.value.toLowerCase() === q.pair.term.toLowerCase();
+      feedback.className = "feedback show " + (isRight ? "right" : "wrong");
+      feedback.innerHTML = "";
+      var verdict = document.createElement("strong");
+      verdict.textContent = isRight
+        ? "Correct."
+        : "Not quite — the answer is " + capitalize(q.pair.term) + ".";
+      var source = document.createElement("span");
+      source.className = "source";
+      source.textContent = "From your notes: “" + q.pair.source + "”";
+      feedback.appendChild(verdict);
+      feedback.appendChild(source);
+    });
+
+    var total = currentQuiz.length;
+    var note;
+    if (correct === total) note = "Perfect score — you know this set cold. Try pasting in your next topic.";
+    else if (correct >= total * 0.7) note = "Strong work. Flip through the flashcards for the ones you missed, then try again.";
+    else if (correct >= total * 0.4) note = "Good start. Review the flashcards above, especially the terms you missed, and retake it.";
+    else note = "That's what practice is for. Go through the flashcards slowly, say each definition out loud, then try the quiz again.";
+
+    scoreEl.innerHTML = "";
+    scoreEl.appendChild(document.createTextNode("You scored "));
+    var strong = document.createElement("strong");
+    strong.textContent = correct + " / " + total;
+    scoreEl.appendChild(strong);
+    scoreEl.appendChild(document.createTextNode(". " + note));
+    scoreEl.style.display = "block";
+    scoreEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  /* ---------- Sleep habits quiz (demo) ---------- */
+
   var QUESTIONS = [
     {
       label: "Sleep duration",
@@ -340,10 +805,10 @@
     }
   ];
 
-  var questionsEl = document.getElementById("questions");
-  var form = document.getElementById("quizForm");
-  var errorEl = document.getElementById("quizError");
-  var resultEl = document.getElementById("result");
+  var sleepQuestionsEl = document.getElementById("questions");
+  var sleepForm = document.getElementById("quizForm");
+  var sleepErrorEl = document.getElementById("quizError");
+  var sleepResultEl = document.getElementById("result");
 
   QUESTIONS.forEach(function (q, qi) {
     var fieldset = document.createElement("fieldset");
@@ -368,17 +833,17 @@
       fieldset.appendChild(label);
     });
 
-    questionsEl.appendChild(fieldset);
+    sleepQuestionsEl.appendChild(fieldset);
   });
 
-  form.addEventListener("submit", function (event) {
+  sleepForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
     var answers = [];
     var complete = true;
 
     QUESTIONS.forEach(function (q, qi) {
-      var checked = form.querySelector('input[name="q' + qi + '"]:checked');
+      var checked = sleepForm.querySelector('input[name="q' + qi + '"]:checked');
       if (!checked) {
         complete = false;
         answers.push(null);
@@ -388,12 +853,12 @@
     });
 
     if (!complete) {
-      errorEl.classList.add("show");
-      resultEl.classList.remove("show");
+      sleepErrorEl.classList.add("show");
+      sleepResultEl.classList.remove("show");
       return;
     }
 
-    errorEl.classList.remove("show");
+    sleepErrorEl.classList.remove("show");
 
     var scores = QUESTIONS.map(function (q, i) {
       return q.options[answers[i]].s;
@@ -444,14 +909,14 @@
       tips.appendChild(li);
     });
 
-    resultEl.classList.add("show");
-    resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    sleepResultEl.classList.add("show");
+    sleepResultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 
   document.getElementById("resetBtn").addEventListener("click", function () {
-    form.reset();
-    errorEl.classList.remove("show");
-    resultEl.classList.remove("show");
+    sleepForm.reset();
+    sleepErrorEl.classList.remove("show");
+    sleepResultEl.classList.remove("show");
   });
 })();
 </script>
