@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience student. A sleep habits app built with machine learning, and how I use an AI agent in my internship search.">
+<link rel="icon" href="data:,">
+<title>Kruthi Munnangi</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #fff;
+    color: #222;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 22px 72px;
+  }
+
+  h1 {
+    font-size: 38px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+  }
+
+  h2 {
+    font-size: 25px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin: 0 0 14px;
+  }
+
+  h3 {
+    font-size: 19px;
+    margin: 0 0 8px;
+  }
+
+  p { margin: 0 0 16px; }
+
+  a { color: #2050a0; }
+  a:hover { color: #163a75; }
+
+  .intro { font-size: 18px; }
+
+  .links { margin-top: 20px; }
+  .links a { font-weight: 600; }
+  .links span { color: #999; margin: 0 8px; }
+
+  section {
+    margin-top: 52px;
+    padding-top: 40px;
+    border-top: 1px solid #e6e6e6;
+  }
+
+  ul, ol { margin: 0 0 16px; padding-left: 24px; }
+  li { margin-bottom: 8px; }
+
+  blockquote {
+    margin: 24px 0 16px;
+    padding: 4px 0 4px 20px;
+    font-size: 19px;
+    font-style: italic;
+    color: #333;
+  }
+
+  /* Quiz */
+  .quiz {
+    margin-top: 28px;
+    background: #f8f8f6;
+    border: 1px solid #e3e3df;
+    border-radius: 12px;
+    padding: 26px 26px 10px;
+  }
+
+  .quiz .note {
+    font-size: 14.5px;
+    color: #666;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0 0 24px;
+    padding: 0;
+  }
+
+  legend {
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding: 0;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    min-height: 48px;
+  }
+
+  .option:hover { border-color: #2050a0; }
+  .option:has(input:checked) {
+    border-color: #2050a0;
+    background: #eef3fb;
+  }
+  .option input { width: 18px; height: 18px; accent-color: #2050a0; flex: none; }
+
+  .quiz-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    min-height: 48px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .primary {
+    background: #2050a0;
+    border: 1px solid #2050a0;
+    color: #fff;
+  }
+  .primary:hover { background: #163a75; }
+
+  .secondary {
+    background: #fff;
+    border: 1px solid #ccc;
+    color: #333;
+  }
+  .secondary:hover { border-color: #999; }
+
+  .error {
+    display: none;
+    color: #b3261e;
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .error.show { display: block; }
+
+  .result {
+    display: none;
+    border-top: 1px solid #e3e3df;
+    padding-top: 22px;
+    margin-bottom: 20px;
+  }
+  .result.show { display: block; }
+
+  .score {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .score strong { font-size: 34px; }
+
+  .breakdown {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0;
+  }
+  .breakdown li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 7px 0;
+    border-bottom: 1px solid #e9e9e5;
+    margin: 0;
+  }
+  .breakdown li:last-child { border-bottom: 0; }
+  .breakdown .value { color: #555; white-space: nowrap; }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid #e6e6e6;
+    color: #555;
+    font-size: 15.5px;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2050a0;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 560px) {
+    .page { padding: 40px 20px 56px; }
+    h1 { font-size: 32px; }
+    .quiz { padding: 22px 18px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>Hi, I&rsquo;m Kruthi.</h1>
+    <p class="intro">I&rsquo;m a neuroscience junior at Georgia Tech, graduating in May 2028. I like working with data, mostly in Python, R, and SQL. This page is about two things I&rsquo;ve built and how I use AI in my own work.</p>
+    <p class="links">
+      <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a>
+    </p>
+  </header>
+
+  <section aria-labelledby="sleep-heading">
+    <h2 id="sleep-heading">Sleep Habits Analytics App</h2>
+    <p>I built a Streamlit app about sleep habits. It has an interactive quiz, a dashboard for exploring the data, and a machine learning model that predicts sleep quality from your answers.</p>
+    <p>The model is a Random Forest built with scikit-learn. I trained it on data from 400 participants, and it predicts sleep quality with over 85% accuracy.</p>
+    <p>I picked sleep because it connects to what I study. It&rsquo;s one of those topics where the science is interesting, but the habits behind it are things everyone deals with every day.</p>
+    <p>You can see the code on <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">my GitHub</a>.</p>
+
+    <div class="quiz">
+      <h3>Try a short version of the quiz</h3>
+      <p class="note">Five questions. This is a small demo I recreated for this page, so it uses a simple scoring rubric instead of the actual model. It&rsquo;s just for fun, not medical advice.</p>
+
+      <form id="quizForm" novalidate>
+        <div id="questions"></div>
+        <p class="error" id="quizError" role="alert">Please answer all five questions first.</p>
+        <div class="quiz-actions">
+          <button class="primary" type="submit">See my score</button>
+          <button class="secondary" type="button" id="resetBtn">Start over</button>
+        </div>
+      </form>
+
+      <div class="result" id="result" aria-live="polite">
+        <p class="score">Your sleep score: <strong id="scoreNum"></strong> / 100</p>
+        <p id="resultText"></p>
+        <ul class="breakdown" id="breakdown"></ul>
+        <p><strong>Where I&rsquo;d start:</strong></p>
+        <ul id="tips"></ul>
+        <p class="note">In the full app, this kind of result comes from the trained Random Forest model instead of a rubric.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ai-heading">
+    <h2 id="ai-heading">How I use an AI agent</h2>
+    <p>I also use an AI agent as a working partner in my internship search. I don&rsquo;t just ask it questions — I give it rules and let it do the repetitive parts, then I check its work.</p>
+    <ol>
+      <li><strong>I set the rules first.</strong> I tell it what I&rsquo;m looking for and which companies are ruled out, so it doesn&rsquo;t waste time on those.</li>
+      <li><strong>It searches and drafts.</strong> It finds postings and writes first drafts of application materials.</li>
+      <li><strong>I check everything.</strong> Before anything is submitted, I verify the posting is still open and that I&rsquo;m actually eligible for it.</li>
+      <li><strong>I make it specific.</strong> Generic drafts get rewritten with details from my own experience.</li>
+    </ol>
+    <blockquote>&ldquo;AI output is a first draft — checked against source documents.&rdquo;</blockquote>
+    <p>That&rsquo;s the main thing I&rsquo;ve learned from working this way. The agent makes me faster, but I&rsquo;m still responsible for whether the result is true. It&rsquo;s the same idea as the sleep app, really — a model&rsquo;s output is only useful if you check what went into it.</p>
+  </section>
+
+  <section aria-labelledby="other-heading">
+    <h2 id="other-heading">Other things I&rsquo;ve done</h2>
+    <ul>
+      <li><strong>ThinkNeuro</strong> — built R and SQL data pipelines that processed over 10,000 records.</li>
+      <li><strong>Cleo simulator</strong> — I contribute to Cleo, an open-source simulator at Georgia Tech&rsquo;s SIP Lab.</li>
+      <li><strong>Red Cross</strong> — I&rsquo;m a shift lead coordinating 50+ volunteers.</li>
+    </ul>
+    <p>Tools I use most: Python, R, SQL, Streamlit, and scikit-learn.</p>
+  </section>
+
+  <footer>
+    <p>Thanks for stopping by. You can find me on <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a> and <a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a>.</p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    {
+      label: "Sleep duration",
+      text: "1. On a typical night, how long do you actually sleep?",
+      options: [
+        { t: "Under 5 hours", s: 15 },
+        { t: "5–6 hours", s: 45 },
+        { t: "6–7 hours", s: 70 },
+        { t: "7–9 hours", s: 100 },
+        { t: "More than 9 hours", s: 75 }
+      ],
+      tip: "Aim for 7–9 hours. Moving your bedtime earlier in 15-minute steps is easier than trying to fix it all in one night."
+    },
+    {
+      label: "Schedule consistency",
+      text: "2. How consistent is your bedtime from night to night?",
+      options: [
+        { t: "It swings by 3+ hours", s: 20 },
+        { t: "Within about 2 hours", s: 50 },
+        { t: "Within about 1 hour", s: 80 },
+        { t: "Almost the same time every night", s: 100 }
+      ],
+      tip: "Try keeping your wake-up time fixed first. That usually steadies the rest of the schedule."
+    },
+    {
+      label: "Wind-down habits",
+      text: "3. What does the last hour before bed usually look like?",
+      options: [
+        { t: "Scrolling in bed until I fall asleep", s: 20 },
+        { t: "Screens on, but out of bed", s: 50 },
+        { t: "Mostly screen-free", s: 85 },
+        { t: "A set routine — read, stretch, lights low", s: 100 }
+      ],
+      tip: "Give yourself 30 screen-free minutes before bed. Even charging your phone across the room helps."
+    },
+    {
+      label: "Caffeine timing",
+      text: "4. When is your last caffeine of the day?",
+      options: [
+        { t: "Evening — coffee, tea, or energy drinks", s: 20 },
+        { t: "Late afternoon", s: 50 },
+        { t: "Early afternoon", s: 80 },
+        { t: "Morning only, or none", s: 100 }
+      ],
+      tip: "Caffeine stays in your system for hours. Try a noon cutoff for a week and see if falling asleep gets easier."
+    },
+    {
+      label: "Morning alertness",
+      text: "5. How do you usually feel when you wake up?",
+      options: [
+        { t: "Groggy for hours, need caffeine to function", s: 20 },
+        { t: "Slow start, fine after a while", s: 55 },
+        { t: "Mostly refreshed", s: 85 },
+        { t: "Alert and ready to go", s: 100 }
+      ],
+      tip: "Getting outside within an hour of waking up helps reset your body clock, even on cloudy days."
+    }
+  ];
+
+  var questionsEl = document.getElementById("questions");
+  var form = document.getElementById("quizForm");
+  var errorEl = document.getElementById("quizError");
+  var resultEl = document.getElementById("result");
+
+  QUESTIONS.forEach(function (q, qi) {
+    var fieldset = document.createElement("fieldset");
+    var legend = document.createElement("legend");
+    legend.textContent = q.text;
+    fieldset.appendChild(legend);
+
+    q.options.forEach(function (opt, oi) {
+      var label = document.createElement("label");
+      label.className = "option";
+
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.name = "q" + qi;
+      input.value = oi;
+
+      var span = document.createElement("span");
+      span.textContent = opt.t;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      fieldset.appendChild(label);
+    });
+
+    questionsEl.appendChild(fieldset);
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    var answers = [];
+    var complete = true;
+
+    QUESTIONS.forEach(function (q, qi) {
+      var checked = form.querySelector('input[name="q' + qi + '"]:checked');
+      if (!checked) {
+        complete = false;
+        answers.push(null);
+      } else {
+        answers.push(Number(checked.value));
+      }
+    });
+
+    if (!complete) {
+      errorEl.classList.add("show");
+      resultEl.classList.remove("show");
+      return;
+    }
+
+    errorEl.classList.remove("show");
+
+    var scores = QUESTIONS.map(function (q, i) {
+      return q.options[answers[i]].s;
+    });
+    var total = Math.round(
+      scores.reduce(function (a, b) { return a + b; }, 0) / scores.length
+    );
+
+    var message;
+    if (total >= 85) {
+      message = "Your sleep habits look really solid. Whatever routine you have, it seems to be working — consistency is probably a big part of it.";
+    } else if (total >= 65) {
+      message = "Pretty good overall. There are a couple of areas below that might be worth tweaking.";
+    } else if (total >= 45) {
+      message = "There is room to improve. The lowest scores below are probably the best place to start.";
+    } else {
+      message = "Your sleep could use some attention. I would start with just one change below rather than trying to fix everything at once.";
+    }
+
+    document.getElementById("scoreNum").textContent = total;
+    document.getElementById("resultText").textContent = message;
+
+    var breakdown = document.getElementById("breakdown");
+    breakdown.innerHTML = "";
+    QUESTIONS.forEach(function (q, i) {
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      name.textContent = q.label;
+      var value = document.createElement("span");
+      value.className = "value";
+      value.textContent = scores[i] + " / 100";
+      li.appendChild(name);
+      li.appendChild(value);
+      breakdown.appendChild(li);
+    });
+
+    var order = scores
+      .map(function (s, i) { return { s: s, i: i }; })
+      .sort(function (a, b) { return a.s - b.s; });
+    var weakest = order.filter(function (o) { return o.s < 85; }).slice(0, 2);
+    if (weakest.length === 0) weakest = order.slice(0, 1);
+
+    var tips = document.getElementById("tips");
+    tips.innerHTML = "";
+    weakest.forEach(function (o) {
+      var li = document.createElement("li");
+      li.textContent = QUESTIONS[o.i].tip;
+      tips.appendChild(li);
+    });
+
+    resultEl.classList.add("show");
+    resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    form.reset();
+    errorEl.classList.remove("show");
+    resultEl.classList.remove("show");
+  });
+})();
+</script>
+</body>
+</html>
