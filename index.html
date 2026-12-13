@@ -4,355 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience student. Paste your notes, get a practice test in seconds, and find out what you actually don't know before the exam does. Plus a sleep habits app built with machine learning.">
+<meta name="description" content="Kruthi Munnangi — Georgia Tech neuroscience junior (May 2028). I build small tools that help people learn and make sense of data: a study quiz generator from your notes, and a sleep habits app built with machine learning.">
 <link rel="icon" href="data:,">
 <title>Kruthi Munnangi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: #fff;
-    color: #222;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    font-size: 17px;
-    line-height: 1.65;
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  :root{
+    --bg:#fdf9f0; --paper:#fffdf8; --ink:#1e2430; --muted:#5c6470;
+    --accent:#173f7a; --accent-dark:#102e5c; --accent-soft:#e8eff9;
+    --highlight:#ffe9a8; --line:#e7dfcf; --good:#1c6b3a; --good-bg:#e9f5ec;
+    --warn-bg:#fdf3e3; --bad:#8a241e; --bad-bg:#fdecea;
   }
-
-  .page {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 56px 22px 72px;
-  }
-
-  h1 {
-    font-size: 38px;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    margin: 0 0 16px;
-  }
-
-  h2 {
-    font-size: 25px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    margin: 0 0 14px;
-  }
-
-  h3 {
-    font-size: 19px;
-    margin: 0 0 8px;
-  }
-
-  p { margin: 0 0 16px; }
-
-  a { color: #2050a0; }
-  a:hover { color: #163a75; }
-
-  .intro { font-size: 18px; }
-
-  .links { margin-top: 20px; }
-  .links a { font-weight: 600; }
-  .links span { color: #999; margin: 0 8px; }
-
-  section {
-    margin-top: 52px;
-    padding-top: 40px;
-    border-top: 1px solid #e6e6e6;
-  }
-
-  ul, ol { margin: 0 0 16px; padding-left: 24px; }
-  li { margin-bottom: 8px; }
-
-  /* Tools (study generator + sleep quiz) */
-  .quiz {
-    margin-top: 28px;
-    background: #f8f8f6;
-    border: 1px solid #e3e3df;
-    border-radius: 12px;
-    padding: 26px 26px 10px;
-  }
-
-  .quiz .note {
-    font-size: 14.5px;
-    color: #666;
-  }
-
-  label.field-label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 8px;
-  }
-
-  textarea {
-    width: 100%;
-    font: inherit;
-    font-size: 15.5px;
-    line-height: 1.55;
-    color: #222;
-    background: #fff;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 14px;
-    resize: vertical;
-    min-height: 220px;
-  }
-  textarea:focus { border-color: #2050a0; }
-
-  fieldset {
-    border: 0;
-    margin: 0 0 24px;
-    padding: 0;
-  }
-
-  legend {
-    font-weight: 600;
-    margin-bottom: 10px;
-    padding: 0;
-  }
-
-  .option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 11px 14px;
-    margin-bottom: 8px;
-    cursor: pointer;
-    min-height: 48px;
-  }
-
-  .option:hover { border-color: #2050a0; }
-  .option:has(input:checked) {
-    border-color: #2050a0;
-    background: #eef3fb;
-  }
-  .option input { width: 18px; height: 18px; accent-color: #2050a0; flex: none; }
-
-  .quiz-actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 16px 0 20px;
-  }
-
-  button {
-    font: inherit;
-    font-weight: 600;
-    font-size: 16px;
-    min-height: 48px;
-    padding: 11px 22px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-
-  .primary {
-    background: #2050a0;
-    border: 1px solid #2050a0;
-    color: #fff;
-  }
-  .primary:hover { background: #163a75; }
-
-  .secondary {
-    background: #fff;
-    border: 1px solid #ccc;
-    color: #333;
-  }
-  .secondary:hover { border-color: #999; }
-
-  .message {
-    display: none;
-    font-size: 15.5px;
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-bottom: 20px;
-  }
-  .message.show { display: block; }
-  .message.warn { background: #fdf3e3; border: 1px solid #ecd9ae; color: #6b5310; }
-
-  .error {
-    display: none;
-    color: #b3261e;
-    font-size: 15px;
-    margin-bottom: 16px;
-  }
-  .error.show { display: block; }
-
-  .result {
-    display: none;
-    border-top: 1px solid #e3e3df;
-    padding-top: 22px;
-    margin-bottom: 20px;
-  }
-  .result.show { display: block; }
-
-  .score {
-    font-size: 20px;
-    margin-bottom: 6px;
-  }
-  .score strong { font-size: 34px; }
-
-  .breakdown {
-    list-style: none;
-    padding: 0;
-    margin: 18px 0;
-  }
-  .breakdown li {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 7px 0;
-    border-bottom: 1px solid #e9e9e5;
-    margin: 0;
-  }
-  .breakdown li:last-child { border-bottom: 0; }
-  .breakdown .value { color: #555; white-space: nowrap; }
-
-  /* Flashcards */
-  .output { display: none; margin-bottom: 20px; }
-  .output.show { display: block; }
-
-  .cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 14px 0 28px;
-  }
-
-  .card {
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .card .term {
-    font-size: 19px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-
-  .card .definition {
-    display: none;
-    color: #333;
-    font-size: 15.5px;
-    margin-bottom: 14px;
-  }
-  .card.open .definition { display: block; }
-
-  .value-line {
-    font-size: 19px;
-    line-height: 1.5;
-  }
-
-  .summary {
-    font-weight: 600;
-    background: #eef3fb;
-    border: 1px solid #cfddf2;
-    border-radius: 8px;
-    padding: 12px 14px;
-  }
-
-  .card-actions {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .card button {
-    min-height: 44px;
-    padding: 8px 14px;
-    font-size: 15px;
-    background: #fff;
-    border: 1px solid #2050a0;
-    color: #2050a0;
-  }
-  .card button:hover { background: #eef3fb; }
-
-  .card button.mark {
-    border-color: #ccc;
-    color: #333;
-  }
-  .card button.mark[aria-pressed="true"] {
-    border-color: #2050a0;
-    background: #2050a0;
-    color: #fff;
-  }
-
-  .card.know { border-color: #bfe0c8; background: #f4faf5; }
-  .card.learning { border-color: #ecd9ae; background: #fffaf0; }
-
-  .card .status {
-    display: none;
-    font-size: 13.5px;
-    font-weight: 600;
-    margin-bottom: 10px;
-  }
-  .card.know .status { display: block; color: #1c4d2a; }
-  .card.learning .status { display: block; color: #6b5310; }
-
-  .progress {
-    font-size: 15px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 4px;
-  }
-
-  .copy-feedback {
-    font-size: 14.5px;
-    color: #1c4d2a;
-    min-height: 22px;
-    margin-bottom: 4px;
-  }
-
-  .review {
-    display: none;
-    background: #fff;
-    border: 1px solid #e3e3df;
-    border-radius: 10px;
-    padding: 20px;
-    margin: 18px 0 20px;
-  }
-  .review.show { display: block; }
-  .review ul { margin-bottom: 8px; }
-  .review .missed-term { font-weight: 700; }
-
-  .feedback {
-    display: none;
-    font-size: 15.5px;
-    border-radius: 8px;
-    padding: 12px 14px;
-    margin-top: 4px;
-  }
-  .feedback.show { display: block; }
-  .feedback.right { background: #e9f5ec; border: 1px solid #bfe0c8; color: #1c4d2a; }
-  .feedback.wrong { background: #fdecea; border: 1px solid #f3c6c2; color: #7a1f1a; }
-  .feedback .source { display: block; margin-top: 6px; font-style: italic; }
-
-  footer {
-    margin-top: 56px;
-    padding-top: 28px;
-    border-top: 1px solid #e6e6e6;
-    color: #555;
-    font-size: 15.5px;
-  }
-
-  :focus-visible {
-    outline: 3px solid #2050a0;
-    outline-offset: 2px;
-  }
-
-  @media (max-width: 560px) {
-    .page { padding: 40px 20px 56px; }
-    h1 { font-size: 32px; }
-    .quiz { padding: 22px 18px 6px; }
-    .cards { grid-template-columns: 1fr; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:17px;line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .page{max-width:760px;margin:0 auto;padding:64px 22px 80px}
+  h1,h2{font-family:"Bricolage Grotesque","Public Sans",sans-serif;letter-spacing:-.02em}
+  h1{font-size:clamp(40px,8vw,58px);line-height:1.05;margin:0 0 18px;font-weight:800}
+  h1 .wave{display:inline-block}
+  h2{font-size:clamp(28px,5vw,36px);line-height:1.15;margin:0 0 14px;font-weight:700}
+  h3{font-size:19px;margin:28px 0 8px}
+  p{margin:0 0 16px}
+  a{color:var(--accent);text-underline-offset:3px}
+  a:hover{color:var(--accent-dark)}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.04em;color:var(--accent);margin:0 0 14px}
+  .intro{font-size:19px;line-height:1.6;max-width:62ch}
+  .intro strong{background:linear-gradient(transparent 62%,var(--highlight) 62%);font-weight:700;padding:0 2px}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 6px;padding:0;list-style:none}
+  .facts li{font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 13px;margin:0}
+  .links{margin-top:22px;font-weight:600}
+  .links span{color:#b7ad97;margin:0 8px}
+  .hand{font-family:"Caveat",cursive;font-size:22px;color:var(--accent);transform:rotate(-1.5deg);display:inline-block;margin-left:10px}
+  section{margin-top:64px;padding-top:44px;border-top:1px solid var(--line)}
+  .section-no{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);margin:0 0 8px}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin-bottom:8px}
+  .value-line{font-size:20px;line-height:1.5}
+  .value-line strong{background:linear-gradient(transparent 62%,var(--highlight) 62%);padding:0 2px}
+  .aside{background:var(--paper);border:1px dashed #cfc3a5;border-radius:12px;padding:16px 18px;font-size:15.5px;color:#3d4452}
+  .aside p:last-child{margin-bottom:0}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:140px;flex:1}
+  .stat b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:24px;line-height:1.1}
+  .stat span{font-size:13.5px;color:var(--muted)}
+  /* Tools */
+  .quiz{margin-top:28px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px 26px 10px;box-shadow:0 10px 30px rgba(60,50,20,.06)}
+  .quiz h3{margin-top:0}
+  .quiz .note{font-size:14.5px;color:var(--muted)}
+  label.field-label{display:block;font-weight:600;margin-bottom:8px}
+  textarea{width:100%;font:inherit;font-size:15.5px;line-height:1.55;color:var(--ink);background:#fff;border:1px solid #d8d0bd;border-radius:10px;padding:14px;resize:vertical;min-height:220px}
+  textarea:focus{border-color:var(--accent)}
+  fieldset{border:0;margin:0 0 24px;padding:0}
+  legend{font-weight:600;margin-bottom:10px;padding:0}
+  .option{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e2dccb;border-radius:10px;padding:11px 14px;margin-bottom:8px;cursor:pointer;min-height:48px}
+  .option:hover{border-color:var(--accent)}
+  .option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .option input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+  .quiz-actions{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0 20px}
+  button{font:inherit;font-weight:600;font-size:16px;min-height:48px;padding:11px 22px;border-radius:999px;cursor:pointer}
+  .primary{background:var(--accent);border:1px solid var(--accent);color:#fff}
+  .primary:hover{background:var(--accent-dark)}
+  .secondary{background:#fff;border:1px solid #d8d0bd;color:var(--ink)}
+  .secondary:hover{border-color:var(--accent);color:var(--accent)}
+  .message{display:none;font-size:15.5px;border-radius:10px;padding:12px 14px;margin-bottom:20px}
+  .message.show{display:block}
+  .message.warn{background:var(--warn-bg);border:1px solid #ecd9ae;color:#6b5310}
+  .error{display:none;color:#b3261e;font-size:15px;margin-bottom:16px}
+  .error.show{display:block}
+  .result{display:none;border-top:1px solid var(--line);padding-top:22px;margin-bottom:20px}
+  .result.show{display:block}
+  .score{font-size:20px;margin-bottom:6px}
+  .score strong{font-size:34px;font-family:"Bricolage Grotesque",sans-serif}
+  .breakdown{list-style:none;padding:0;margin:18px 0}
+  .breakdown li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid #efe8d6;margin:0}
+  .breakdown li:last-child{border-bottom:0}
+  .breakdown .value{color:var(--muted);white-space:nowrap}
+  .output{display:none;margin-bottom:20px}
+  .output.show{display:block}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 28px}
+  .card{background:#fff;border:1px solid #e2dccb;border-radius:12px;padding:18px;display:flex;flex-direction:column}
+  .card .term{font-size:19px;font-weight:700;margin-bottom:8px}
+  .card .definition{display:none;color:#333;font-size:15.5px;margin-bottom:14px}
+  .card.open .definition{display:block}
+  .summary{font-weight:600;background:var(--accent-soft);border:1px solid #cfddf2;border-radius:10px;padding:12px 14px}
+  .card-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+  .card button{min-height:44px;padding:8px 14px;font-size:15px;background:#fff;border:1px solid var(--accent);color:var(--accent)}
+  .card button:hover{background:var(--accent-soft)}
+  .card button.mark{border-color:#d8d0bd;color:var(--ink)}
+  .card button.mark[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff}
+  .card.know{border-color:#bfe0c8;background:#f4faf5}
+  .card.learning{border-color:#ecd9ae;background:#fffaf0}
+  .card .status{display:none;font-size:13.5px;font-weight:600;margin-bottom:10px}
+  .card.know .status{display:block;color:var(--good)}
+  .card.learning .status{display:block;color:#6b5310}
+  .progress{font-size:15px;font-weight:600;margin-bottom:4px}
+  .copy-feedback{font-size:14.5px;color:var(--good);min-height:22px;margin-bottom:4px}
+  .review{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0 20px}
+  .review.show{display:block}
+  .review h3{margin-top:0}
+  .review ul{margin-bottom:8px}
+  .review .missed-term{font-weight:700}
+  .feedback{display:none;font-size:15.5px;border-radius:10px;padding:12px 14px;margin-top:4px}
+  .feedback.show{display:block}
+  .feedback.right{background:var(--good-bg);border:1px solid #bfe0c8;color:#1c4d2a}
+  .feedback.wrong{background:var(--bad-bg);border:1px solid #f3c6c2;color:#7a1f1a}
+  .feedback .source{display:block;margin-top:6px;font-style:italic}
+  /* Other things + skills */
+  .things{list-style:none;padding:0;margin:0}
+  .things li{padding:16px 0;border-bottom:1px solid var(--line);margin:0}
+  .things li:last-child{border-bottom:0}
+  .things b{font-family:"Bricolage Grotesque",sans-serif;font-size:18px}
+  .things .where{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);margin-left:8px}
+  .things p{margin:4px 0 0;color:#3d4452}
+  .skill-group{margin-bottom:18px}
+  .skill-group h3{margin:0 0 8px;font-size:15px;font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+  .chips li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin:0;font-size:15px;font-weight:500}
+  footer{margin-top:64px;padding-top:28px;border-top:1px solid var(--line);color:var(--muted);font-size:15.5px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (max-width:560px){
+    .page{padding:44px 20px 60px}
+    .quiz{padding:22px 18px 6px}
+    .cards{grid-template-columns:1fr}
+    .hand{display:block;margin:6px 0 0}
   }
 </style>
 </head>
@@ -360,33 +140,40 @@
 <div class="page">
 
   <header>
+    <p class="eyebrow">georgia tech · neuroscience · class of 2028</p>
     <h1>Hi, I&rsquo;m Kruthi.</h1>
-    <p class="intro">I&rsquo;m a neuroscience junior at Georgia Tech, graduating in May 2028. I like working with data, mostly in Python, R, and SQL. This page is about two projects I&rsquo;ve built: a study quiz generator and a sleep habits app.</p>
+    <p class="intro">I&rsquo;m a junior at Georgia Tech studying neuroscience, graduating in May 2028. Most of what I build sits in the same place: <strong>small tools that help people learn something, or make sense of data</strong> that would otherwise just sit in a spreadsheet. Usually that means Python, a lot of questions, and testing things on myself first.</p>
+    <p class="intro">Outside class I tutor, help with research in the SIP Lab, volunteer at Piedmont Atlanta Hospital, and lead shifts for the Red Cross. This page has two projects you can actually try — no screenshots, the real thing is right here.</p>
+    <ul class="facts">
+      <li>Atlanta, GA</li>
+      <li>Python · R · SQL</li>
+      <li>tutor + research assistant</li>
+      <li>probably on my second coffee</li>
+    </ul>
     <p class="links">
-      <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a><span aria-hidden="true">·</span><a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a><span class="hand">start with the quiz generator ↓</span>
     </p>
   </header>
 
   <section aria-labelledby="study-heading">
-    <h2 id="study-heading">AI Study Quiz Generator</h2>
+    <p class="section-no">01 — the one I wish I&rsquo;d had freshman year</p>
+    <h2 id="study-heading">Study Quiz Generator</h2>
     <p class="value-line"><strong>Paste your notes, get a practice test in seconds, and find out what you actually don&rsquo;t know before the exam does.</strong></p>
-    <p>I made this because of tutoring. I kept watching the same thing happen: a student would re-read their notes a few times, everything would look familiar, and they&rsquo;d feel prepared — then they&rsquo;d blank on the exam. That&rsquo;s because recognition isn&rsquo;t recall. Seeing a term on the page and thinking &ldquo;I know that&rdquo; is very different from pulling the answer out of your head when nothing is in front of you. What actually helps is active recall: testing yourself before you check. But making good practice questions by hand can take longer than studying itself, so most students skip it and go back to re-reading. This tool does that part for you, instantly.</p>
+    <p>This came straight out of tutoring. I&rsquo;d sit with a student the week before a final, they&rsquo;d flip through their notes and say &ldquo;yeah, I know this,&rdquo; and then I&rsquo;d ask one question with the notebook closed and... blank. I&rsquo;ve done the exact same thing to myself before exams, so no judgment.</p>
+    <p>The problem is that re-reading feels like studying. Everything on the page looks familiar, so your brain files it under &ldquo;known.&rdquo; But recognizing a term when it&rsquo;s in front of you is not the same as pulling the answer out of your head on a test. What actually works is quizzing yourself first and checking after — teachers call it active recall. The annoying part is that writing good practice questions by hand can take longer than studying, so most of us skip it and go back to highlighting. I wanted to skip the skipping.</p>
 
-    <h3>What it does for you</h3>
+    <h3>So what does it do?</h3>
     <ul>
-      <li><strong>Finds your weak spots.</strong> The questions you miss are collected into a review list with their definitions, and you can re-quiz yourself on just those — so your remaining study time goes to what you don&rsquo;t know yet, not what you already do.</li>
-      <li><strong>Checks every answer against your own notes.</strong> After you answer, each question shows the original sentence it came from, so you can verify it instead of taking the tool&rsquo;s word for it.</li>
-      <li><strong>Works on any subject.</strong> Neuroscience, history, biology, economics — if your notes define terms, it can turn them into flashcards and questions.</li>
-      <li><strong>Private, with no account.</strong> Your notes never leave this page. Paste them in, study, and close the tab.</li>
-      <li><strong>Flashcards you can keep.</strong> Mark each card &ldquo;Know&rdquo; or &ldquo;Still learning&rdquo; as you go, then copy the whole set into Anki or your notes app for later.</li>
+      <li><strong>Turns your notes into flashcards and a quiz.</strong> Paste them in, hit the button, done. It works for neuroscience, history, econ — anything where your notes define terms.</li>
+      <li><strong>Shows you your weak spots.</strong> Whatever you miss gets collected into a review list, and you can re-quiz yourself on just those. That way your last hour of studying goes to the stuff you don&rsquo;t know yet, not the stuff you could already teach.</li>
+      <li><strong>Lets you sort flashcards honestly.</strong> Mark each one &ldquo;Know&rdquo; or &ldquo;Still learning&rdquo; — the still-learning ones stay at the front where you can&rsquo;t avoid them.</li>
+      <li><strong>Checks itself against your notes.</strong> After you answer, every question shows the original sentence it came from, so you can verify it instead of trusting me.</li>
+      <li><strong>Keeps your notes yours.</strong> Nothing you paste leaves this page, and there&rsquo;s no account. You can also copy the flashcards into Anki or your notes app for later.</li>
     </ul>
-
-    <p>The hardest part wasn&rsquo;t generating questions, it was generating <em>fair</em> ones. A wrong answer has to be plausible enough to make you think, but clearly wrong if you know the material. That&rsquo;s why the wrong answers come from your own notes instead of being random words — if you only recognize the right term vaguely, the other options will catch that, the same way an exam would.</p>
-    <p>To be honest about how it works: I built this page with AI assistance, then tested it against my own notes and fixed the parts that produced unfair questions. This version runs entirely in your browser and doesn&rsquo;t call an AI model. It looks for definition-style sentences in your notes — like &ldquo;The synapse is the small gap where one neuron communicates with the next cell&rdquo; — pulls out the key terms, and builds the flashcards and fill-in-the-blank questions from them. It works best with clear notes, ideally one idea per sentence. Messy or very short notes will give you weaker questions, and anything it generates is a starting point — always check it against your actual course material before an exam.</p>
 
     <div class="quiz">
       <h3>Try it</h3>
-      <p class="note">I&rsquo;ve preloaded some sample neuroscience notes so you can see it work right away. Replace them with your own notes whenever you&rsquo;re ready — nothing you paste is sent anywhere.</p>
+      <p class="note">I preloaded some of my neuroscience notes so you can see it work right away. Swap in your own whenever — nothing you paste is sent anywhere.</p>
 
       <label class="field-label" for="sg-notes">Your study notes</label>
       <textarea id="sg-notes" rows="10" spellcheck="false">The neuron is a cell specialized for sending and receiving signals.
@@ -434,18 +221,31 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
         </div>
       </div>
     </div>
+
+    <h3>What I learned building it</h3>
+    <p>Generating questions turned out to be the easy part. Generating <em>fair</em> ones was the whole project. A wrong answer has to be tempting enough that you have to actually think, but clearly wrong if you know the material. My first version pulled random words as wrong answers, which made the quiz way too easy — you could get everything right by vibes alone, which is exactly the false confidence I was trying to fix. Now the wrong answers come from your own notes, so if you only sort of recognize the right term, the other options will catch that. Same as a real exam would.</p>
+    <p>The other lesson: real notes are messy. Mine have half-sentences, arrows, and things like &ldquo;this!! (probably on test).&rdquo; The tool handles clean, definition-style notes best — one idea per sentence — and gets shakier the messier things are. Testing it on my own notes, and on notes that weren&rsquo;t mine, taught me more than building the first version did.</p>
+    <div class="aside">
+      <p><strong>Honest version of how it works:</strong> I built this page with AI help, then tested it against my own notes and fixed the parts that made unfair questions. This version runs entirely in your browser and doesn&rsquo;t call an AI model — it looks for definition-style sentences (&ldquo;The synapse is the small gap where...&rdquo;), pulls out the key terms, and builds the flashcards and fill-in-the-blank questions from them. Treat whatever it generates as a starting point, and check it against your actual course material before an exam. I would.</p>
+    </div>
   </section>
 
   <section aria-labelledby="sleep-heading">
+    <p class="section-no">02 — the data one</p>
     <h2 id="sleep-heading">Sleep Habits Analytics App</h2>
-    <p>I built a Streamlit app about sleep habits. It has an interactive quiz, a dashboard for exploring the data, and a machine learning model that predicts sleep quality from your answers.</p>
-    <p>The model is a Random Forest built with scikit-learn. I trained it on data from 400 participants, and it predicts sleep quality with over 85% accuracy.</p>
-    <p>I picked sleep because it connects to what I study. It&rsquo;s one of those topics where the science is interesting, but the habits behind it are things everyone deals with every day.</p>
-    <p>You can see the code on <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">my GitHub</a>.</p>
+    <p>I study neuroscience, so sleep was kind of an obvious topic — and also a personal one. College sleep schedules are a mess, mine included, and I wanted to see what the data actually said instead of just feeling guilty about staying up too late.</p>
+    <p>So I built a Streamlit app around it: a quiz about your habits, a dashboard for exploring the data, and a machine learning model that predicts sleep quality from your answers.</p>
+    <div class="stats">
+      <div class="stat"><b>400</b><span>participants in the data I trained on</span></div>
+      <div class="stat"><b>85%+</b><span>prediction accuracy on sleep quality</span></div>
+      <div class="stat"><b>Random Forest</b><span>built with scikit-learn, in Python</span></div>
+    </div>
+    <p>What stuck with me wasn&rsquo;t the accuracy number, it was how messy real habits are. Two people can sleep the same number of hours and feel completely different the next day, because the hours are only one piece — when you sleep, how consistent it is, caffeine, screens, all of it piles up. That&rsquo;s basically why the app asks about your whole routine instead of just &ldquo;how long did you sleep?&rdquo; It also made me a little more honest about my own schedule. A little.</p>
+    <p>The code is on <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">my GitHub</a> if you want to poke around.</p>
 
     <div class="quiz">
       <h3>Try a short version of the quiz</h3>
-      <p class="note">Five questions. This is a small demo I recreated for this page, so it uses a simple scoring rubric instead of the actual model. It&rsquo;s just for fun, not medical advice.</p>
+      <p class="note">Five questions. This is a small demo I recreated for this page, so it uses a simple scoring rubric instead of the actual model. Just for fun — not medical advice, I&rsquo;m an undergrad, not your doctor.</p>
 
       <form id="quizForm" novalidate>
         <div id="questions"></div>
@@ -468,17 +268,53 @@ Reuptake is the process that removes neurotransmitter from the synapse by taking
   </section>
 
   <section aria-labelledby="other-heading">
-    <h2 id="other-heading">Other things I&rsquo;ve done</h2>
-    <ul>
-      <li><strong>ThinkNeuro</strong> — built R and SQL data pipelines that processed over 10,000 records.</li>
-      <li><strong>Cleo simulator</strong> — I contribute to Cleo, an open-source simulator at Georgia Tech&rsquo;s SIP Lab.</li>
-      <li><strong>Red Cross</strong> — I&rsquo;m a shift lead coordinating 50+ volunteers.</li>
+    <p class="section-no">03 — the rest of my week</p>
+    <h2 id="other-heading">Other things I&rsquo;m up to</h2>
+    <ul class="things">
+      <li>
+        <b>ThinkNeuro</b><span class="where">data pipelines</span>
+        <p>I built R and SQL pipelines that processed over 10,000 research records for bibliometrics work — basically turning a giant pile of papers into something you can actually ask questions of. This is where I learned that cleaning data is 90% of the job and nobody warns you.</p>
+      </li>
+      <li>
+        <b>Cleo, in the SIP Lab</b><span class="where">research assistant</span>
+        <p>I contribute to Cleo, an open-source neural simulator at Georgia Tech&rsquo;s SIP Lab. Working on code other people actually use has taught me a lot about reading documentation, asking good questions, and not breaking things on a Friday.</p>
+      </li>
+      <li>
+        <b>Red Cross</b><span class="where">shift lead</span>
+        <p>I lead shifts coordinating 50+ volunteers for biomedical and recruitment operations. It&rsquo;s a lot of logistics, a lot of group chats, and occasionally a lot of improvising — good training for basically everything.</p>
+      </li>
+      <li>
+        <b>Piedmont Atlanta Hospital</b><span class="where">volunteer</span>
+        <p>I volunteer in the ICU and Emergency Department. It&rsquo;s the part of my week that reminds me why the neuroscience and data stuff matters in the first place — there are actual people on the other end of it.</p>
+      </li>
+      <li>
+        <b>Tutoring</b><span class="where">where project 01 came from</span>
+        <p>I tutor students and spend a lot of time figuring out how to explain something a second and third way until it clicks. Half of the quiz generator is just me automating the questions I&rsquo;d ask anyway.</p>
+      </li>
     </ul>
-    <p>Tools I use most: Python, R, SQL, Streamlit, and scikit-learn.</p>
+  </section>
+
+  <section aria-labelledby="skills-heading">
+    <p class="section-no">04 — toolbox</p>
+    <h2 id="skills-heading">Skills &amp; tools</h2>
+    <div class="skill-group">
+      <h3>languages</h3>
+      <ul class="chips"><li>Python</li><li>R</li><li>SQL</li><li>Java (coursework)</li></ul>
+    </div>
+    <div class="skill-group">
+      <h3>data &amp; building</h3>
+      <ul class="chips"><li>pandas</li><li>scikit-learn</li><li>Streamlit</li><li>Git &amp; GitHub</li><li>Excel</li></ul>
+    </div>
+    <div class="skill-group">
+      <h3>also in the mix</h3>
+      <ul class="chips"><li>statistical modeling</li><li>data pipelines</li><li>open-source contribution</li><li>tutoring &amp; explaining things</li><li>coordinating volunteers</li></ul>
+    </div>
+    <p>Still learning plenty — that&rsquo;s kind of the point of being 21 and in school. If it&rsquo;s on this list, I&rsquo;ve actually used it on something real, not just watched a tutorial about it.</p>
   </section>
 
   <footer>
-    <p>Thanks for stopping by. You can find me on <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a> and <a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a>.</p>
+    <p>Thanks for stopping by. If you tried the quiz generator with your own notes, I hope it found at least one thing you thought you knew. (It usually does. It did for me.)</p>
+    <p>You can find me on <a href="https://github.com/kruthi-munnangi" target="_blank" rel="noopener">GitHub</a> and <a href="https://www.linkedin.com/in/kruthi-munnangi-808748229" target="_blank" rel="noopener">LinkedIn</a>.</p>
   </footer>
 
 </div>
